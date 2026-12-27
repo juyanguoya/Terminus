@@ -1,0 +1,46 @@
+name: build-demo
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [iphone19,7-24a446]
+
+jobs:
+  build:
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Show environment
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Build Demo (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild -project demo/Demo.xcodeproj -target Demo -configuration Release \
+            -sdk iphoneos -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO \
+            build 2>&1 | tee build.log
+
+      - name: Package IPA
+        run: |
+          set -e
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)
+          echo "APP=$APP"
+          ls -la "$APP" | head -20
+          mkdir -p out/Payload
+          cp -R "$APP" out/Payload/
+          cd out && zip -qry Demo.ipa Payload
+          ls -lh Demo.ipa
+          strings "$APP/Demo" | grep -c "iPhone19,7" || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Demo-ipa
+          path: |
+            out/Demo.ipa
+            build.log
