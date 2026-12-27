@@ -3,7 +3,6 @@ name: build-demo
 on:
   workflow_dispatch:
   push:
-    branches: [iphone19,7-24a446]
 
 jobs:
   build:
