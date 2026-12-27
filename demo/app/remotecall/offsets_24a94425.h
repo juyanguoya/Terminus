@@ -231,7 +231,8 @@ static inline KRWDuoRemoteCallTarget KRWDuoRemoteCallCurrentTarget(void)
         if (KRWDuoSystemValueEquals("hw.machine", "iPhone19,4") &&
             KRWDuoSystemValueEquals("kern.osversion", "24A94425")) {
             target = KRWDuoRemoteCallTarget24A94425;
-        } else if (KRWDuoSystemValueEquals("hw.machine", "iPhone19,2") &&
+        } else if ((KRWDuoSystemValueEquals("hw.machine", "iPhone19,2") ||
+                    KRWDuoSystemValueEquals("hw.machine", "iPhone19,7")) &&
                    KRWDuoSystemValueEquals("kern.osversion", "24A446")) {
             target = KRWDuoRemoteCallTarget24A446;
         } else {
